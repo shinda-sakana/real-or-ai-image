@@ -43,10 +43,25 @@ h1 { margin:24px 0 16px; font-size:clamp(64px,10vw,148px); line-height:.9; lette
 .prompt { margin:26px 0 20px; color:#b4bdbb; }
 .image-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
 .image-choice { padding:0; color:var(--ink); text-align:left; border:1px solid var(--line); background:#0d1211; cursor:pointer; overflow:hidden; transition:border-color .2s,transform .2s; }
+.image-choice { position:relative; }
 .image-choice:hover:not(:disabled) { border-color:var(--acid); transform:translateY(-3px); }
 .image-choice img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; background:#171d1b; }
 .image-choice>span { height:58px; display:flex; align-items:center; gap:14px; padding:0 18px; font-size:12px; letter-spacing:.08em; }
 .image-choice b { font-family:monospace; color:var(--acid); }.image-choice i { margin-left:auto; font-style:normal; }
+.image-choice.is-revealed { opacity:1; cursor:default; }
+.image-choice.is-revealed.is-ai { border-color:var(--danger); }
+.image-choice.is-revealed.is-source { border-color:#6e7976; }
+.identity-badge { position:absolute; top:14px; left:14px; padding:8px 11px; background:#0b0f0eee; color:var(--ink); border:1px solid #66716e; font:800 11px monospace; font-style:normal; letter-spacing:.08em; }
+.is-ai .identity-badge { color:#0a0d09; background:var(--danger); border-color:var(--danger); }
+.prompt.correct { color:var(--acid); font-weight:800; }.prompt.wrong { color:var(--danger); font-weight:800; }
+.clue-dossier { margin-top:22px; padding:28px; border:1px solid var(--line); background:linear-gradient(135deg,#121917,#0d1211); }
+.clue-head { display:flex; align-items:start; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:18px; }
+.clue-head h3 { margin:6px 0 0; font-size:28px; }.clue-head>span { color:#5f6a67; font:10px monospace; letter-spacing:.14em; }
+.clue-summary { color:#c8d0ce; font-size:17px; line-height:1.7; }
+.clue-dossier ol { margin:20px 0 0; padding:0; list-style:none; counter-reset:clues; display:grid; gap:10px; }
+.clue-dossier li { counter-increment:clues; padding:15px 16px 15px 52px; position:relative; background:#0a0f0e; color:#9fa9a6; line-height:1.55; }
+.clue-dossier li::before { content:"0" counter(clues); position:absolute; left:16px; color:var(--acid); font:12px monospace; }
+.clue-dossier .primary { margin-top:24px; }
 .hint { text-align:center; font-size:11px; letter-spacing:.08em; margin-top:20px; }
 .error { color:var(--danger); margin-top:20px; font-size:13px; }
 .scorebar { display:flex; gap:8px; justify-content:center; margin:32px 0 10px; }
@@ -54,6 +69,6 @@ h1 { margin:24px 0 16px; font-size:clamp(64px,10vw,148px); line-height:.9; lette
 footer { height:62px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; color:#58615f; font:9px monospace; letter-spacing:.16em; }
 @media(max-width:720px){
   .shell{padding:0 18px}.brandbar{height:68px}.status-dot{display:none}.hero{padding:10vh 0}.ruleline{width:100%;flex-direction:column}.ruleline span{border-right:0;border-bottom:1px solid var(--line)}
-  .center-panel{padding:38px 22px}.image-grid{grid-template-columns:1fr}.game{padding-top:26px}.game-head{align-items:center}.rounds i{width:18px}.rounds span{display:none}.image-choice img{aspect-ratio:5/4}
+  .center-panel{padding:38px 22px}.image-grid{grid-template-columns:1fr}.game{padding-top:26px}.game-head{align-items:center}.rounds i{width:18px}.rounds span{display:none}.image-choice img{aspect-ratio:5/4}.clue-dossier{padding:22px 16px}.clue-head h3{font-size:24px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

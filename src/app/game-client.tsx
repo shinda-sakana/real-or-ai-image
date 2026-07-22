@@ -83,6 +83,20 @@ export function GameClient() {
     }
   };
 
+  const continueRound = async () => {
+    if (!view || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await jsonRequest<PublicChallengeView>(`/api/challenges/${view.id}/next`, { method: "POST" });
+      setView(next);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "无法进入下一关");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const reset = () => {
     if (pollTimer.current) clearTimeout(pollTimer.current);
     setView(null);
@@ -90,7 +104,7 @@ export function GameClient() {
     setError("");
   };
 
-  const playing = Boolean(view?.question && (started || view.state === "playing"));
+  const playing = Boolean(view?.question && (started || view.state === "playing" || view.state === "revealed"));
 
   return (
     <main className="shell">
@@ -133,7 +147,7 @@ export function GameClient() {
         <section className="center-panel">
           <p className="kicker">GENERATION INTERRUPTED</p>
           <h2>{view.progress.failed} 组图片准备失败</h2>
-          <p className="muted">已完成的图片会被保留，只重新生成失败项。</p>
+          <p className="muted">已完成的图片和解析会被保留，只重试失败项。</p>
           <button className="primary" type="button" onClick={() => void retry()} disabled={busy}>重试失败项 <span aria-hidden="true">↻</span></button>
         </section>
       )}
@@ -160,24 +174,41 @@ export function GameClient() {
               <span>{String(view.question.round).padStart(2, "0")} / 03</span>
             </div>
           </div>
-          <p className="prompt">哪一张是 AI 生成的图片？</p>
+          <p className={`prompt ${view.reveal ? (view.reveal.correct ? "correct" : "wrong") : ""}`}>
+            {view.reveal ? (view.reveal.correct ? "判断正确" : "判断错误") : "哪一张是 AI 生成的图片？"}
+          </p>
           <div className="image-grid">
-            {view.question.options.map((option, index) => (
+            {view.question.options.map((option, index) => {
+              const isAi = view.reveal?.aiOptionId === option.id;
+              return (
               <button
-                className="image-choice"
+                className={`image-choice ${view.reveal ? "is-revealed" : ""} ${isAi ? "is-ai" : "is-source"}`}
                 type="button"
                 key={option.id}
                 aria-label={`选择图片 ${index + 1}`}
                 onClick={() => void answer(option.id)}
-                disabled={busy}
+                disabled={busy || Boolean(view.reveal)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={option.url} alt={`候选图片 ${index + 1}`} />
+                {view.reveal && <em className="identity-badge">{isAi ? "AI 生成" : "真实照片"}</em>}
                 <span><b>{String(index + 1).padStart(2, "0")}</b> 选择这张 <i>↗</i></span>
               </button>
-            ))}
+            );})}
           </div>
-          <p className="hint">观察材质、光线、边缘和不合常理的小细节</p>
+          {view.reveal ? (
+            <section className="clue-dossier" aria-labelledby="clue-title">
+              <div className="clue-head">
+                <div><p className="kicker">IDENTIFICATION FILE</p><h3 id="clue-title">辨识档案</h3></div>
+                <span>CASE {String(view.question.round).padStart(2, "0")}</span>
+              </div>
+              <p className="clue-summary">{view.reveal.summary}</p>
+              <ol>{view.reveal.clues.map((clue) => <li key={clue}>{clue}</li>)}</ol>
+              <button className="primary" type="button" onClick={() => void continueRound()} disabled={busy}>
+                {view.question.round === 3 ? "查看结果" : "下一关"}<span aria-hidden="true">→</span>
+              </button>
+            </section>
+          ) : <p className="hint">观察材质、光线、边缘和不合常理的小细节</p>}
           {error && <p className="error" role="alert">{error}</p>}
         </section>
       )}
