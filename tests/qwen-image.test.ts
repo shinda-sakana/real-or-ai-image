@@ -36,7 +36,7 @@ describe("generateQwenImage", () => {
   test("maps provider errors without exposing response internals", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(new Response(JSON.stringify({ code: "Throttling", message: "busy" }), { status: 429 }));
     await expect(generateQwenImage({ description: "lake", apiKey: "sk-test", fetchImpl })).rejects.toEqual(
-      expect.objectContaining<QwenImageError>({ code: "GENERATION_FAILED" }),
+      expect.objectContaining({ code: "GENERATION_FAILED" }),
     );
   });
 
