@@ -1,0 +1,50 @@
+[
+  {
+    "id": "misty-mountain-lake",
+    "image": "/gallery/misty-mountain-lake.jpg",
+    "description": "A quiet alpine lake surrounded by dark evergreen forest and layered misty mountains under soft overcast daylight, photographed from the rocky shoreline with natural muted colors.",
+    "tags": ["landscape", "lake", "mountains"],
+    "source": "https://unsplash.com/photos/1470770841072-f978cf4d019e",
+    "license": "Unsplash License"
+  },
+  {
+    "id": "tropical-beach",
+    "image": "/gallery/tropical-beach.jpg",
+    "description": "A wide tropical beach with pale sand, turquoise seawater, a few leaning palm trees and bright natural midday sunlight, captured as a realistic travel photograph.",
+    "tags": ["beach", "ocean", "travel"],
+    "source": "https://unsplash.com/photos/1507525428034-b723cf961d3e",
+    "license": "Unsplash License"
+  },
+  {
+    "id": "coffee-table",
+    "image": "/gallery/coffee-table.jpg",
+    "description": "A ceramic cup of coffee on a rustic wooden cafe table near a window, with soft morning light, shallow depth of field and small natural imperfections.",
+    "tags": ["coffee", "interior", "still-life"],
+    "source": "https://unsplash.com/photos/1495474472287-4d71bcdd2085",
+    "license": "Unsplash License"
+  },
+  {
+    "id": "modern-house",
+    "image": "/gallery/modern-house.jpg",
+    "description": "A modern suburban house with white walls, large windows, a neat green lawn and warm late-afternoon sunlight, photographed from street level with realistic architectural detail.",
+    "tags": ["house", "architecture", "outdoors"],
+    "source": "https://unsplash.com/photos/1494526585095-c41746248156",
+    "license": "Unsplash License"
+  },
+  {
+    "id": "urban-storefront",
+    "image": "/gallery/urban-storefront.jpg",
+    "description": "A small contemporary city storefront seen straight on, with large glass windows, a dark facade and subtle reflections from an overcast street, captured as documentary photography.",
+    "tags": ["city", "storefront", "street"],
+    "source": "https://unsplash.com/photos/1441986300917-64674bd600d8",
+    "license": "Unsplash License"
+  },
+  {
+    "id": "forest-road",
+    "image": "/gallery/forest-road.jpg",
+    "description": "A narrow paved road curving through a dense green forest, dappled natural light falling through the trees with realistic foliage and atmospheric depth.",
+    "tags": ["forest", "road", "nature"],
+    "source": "https://unsplash.com/photos/1500530855697-b586d89ba3ee",
+    "license": "Unsplash License"
+  }
+]
