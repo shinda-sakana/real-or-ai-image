@@ -14,17 +14,22 @@ const gallery: GalleryItem[] = ["a", "b", "c", "d"].map((id) => ({
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function setup(generator = vi.fn(async (description: string) => new Uint8Array([description.charCodeAt(6)]))) {
+function setup(
+  generator = vi.fn(async (description: string) => new Uint8Array([description.charCodeAt(6)])),
+  analyzer = vi.fn(async () => ({ summary: "AI 图细节不自然。", clues: ["边缘出现粘连。", "纹理存在重复。"] })),
+) {
   let id = 0;
   const store = new ChallengeStore({ now: () => 1_000, ttlMs: 60_000 });
   const service = new ChallengeService({
     store,
     loadGallery: async () => gallery,
     generateImage: generator,
+    loadSourceImage: async () => new Uint8Array([9]),
+    analyzeImages: analyzer,
     random: () => 0.1,
     createId: () => `opaque-${++id}`,
   });
-  return { service, store, generator };
+  return { service, store, generator, analyzer };
 }
 
 describe("ChallengeService", () => {
@@ -40,10 +45,10 @@ describe("ChallengeService", () => {
     expect(view.state).toBe("ready");
     expect(view.progress).toEqual({ completed: 3, failed: 0, total: 3 });
     expect(view.question?.options).toHaveLength(2);
-    expect(JSON.stringify(view)).not.toMatch(/real|answerKey|generatedBytes|sourcePath/i);
+    expect(JSON.stringify(view)).not.toMatch(/real|answerKey|generatedBytes|sourcePath|reveal|clues|summary/i);
   });
 
-  test("scores once per round and finishes after three answers", async () => {
+  test("reveals each answer and advances only after continue", async () => {
     const { service, store } = setup();
     const { id } = await service.createChallenge();
     await settle();
@@ -54,10 +59,15 @@ describe("ChallengeService", () => {
       const result = service.submitAnswer(id, correct);
       expect(result.correct).toBe(true);
       expect(result.passed).toBe(round + 1);
-      if (round < 2) expect(result.state).toBe("playing");
+      expect(result.state).toBe("revealed");
+      expect(result.reveal).toMatchObject({ aiOptionId: correct, summary: "AI 图细节不自然。" });
+      expect(service.getChallengeView(id).reveal?.clues).toHaveLength(2);
+      expect(() => service.submitAnswer(id, correct)).toThrow("当前关卡已完成");
+      const continued = service.continueChallenge(id);
+      expect(continued.state).toBe(round < 2 ? "playing" : "finished");
     }
     expect(service.getChallengeView(id)).toMatchObject({ state: "finished", passed: 3 });
-    expect(() => service.submitAnswer(id, "anything")).toThrow("当前关卡已完成");
+    expect(() => service.continueChallenge(id)).toThrow("当前关卡尚未揭晓");
   });
 
   test("retries only failed generation items", async () => {
@@ -77,6 +87,26 @@ describe("ChallengeService", () => {
     await settle();
     expect(service.getChallengeView(id).state).toBe("ready");
     expect(generator).toHaveBeenCalledTimes(4);
+  });
+
+  test("retries failed analysis without regenerating the image", async () => {
+    let failed = false;
+    const analyzer = vi.fn(async () => {
+      if (!failed) {
+        failed = true;
+        throw new Error("analysis failed");
+      }
+      return { summary: "局部异常。", clues: ["边缘异常。", "纹理异常。"] };
+    });
+    const { service, generator } = setup(undefined, analyzer);
+    const { id } = await service.createChallenge();
+    await settle();
+    expect(service.getChallengeView(id).state).toBe("error");
+
+    await service.retryChallenge(id);
+    expect(service.getChallengeView(id).state).toBe("ready");
+    expect(generator).toHaveBeenCalledTimes(3);
+    expect(analyzer).toHaveBeenCalledTimes(4);
   });
 
   test("expires challenges using the store clock", async () => {

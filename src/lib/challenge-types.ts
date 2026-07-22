@@ -1,7 +1,8 @@
 import type { GalleryItem } from "./gallery";
 
-export type ChallengeState = "preparing" | "ready" | "playing" | "finished" | "error";
+export type ChallengeState = "preparing" | "ready" | "playing" | "revealed" | "finished" | "error";
 export type QuestionGenerationState = "pending" | "ready" | "error";
+export type QuestionAnalysisState = "pending" | "ready" | "error";
 
 export interface InternalOption {
   id: string;
@@ -13,9 +14,12 @@ export interface InternalQuestion {
   gallery: GalleryItem;
   generationState: QuestionGenerationState;
   generatedBytes?: Uint8Array;
+  analysisState: QuestionAnalysisState;
+  analysis?: { summary: string; clues: string[] };
   options: InternalOption[];
   correctOptionId: string;
   answered: boolean;
+  answerCorrect?: boolean;
 }
 
 export interface InternalChallenge {
@@ -39,6 +43,12 @@ export interface PublicChallengeView {
   passed: number;
   total: 3;
   question?: { round: number; options: PublicOption[] };
+  reveal?: {
+    correct: boolean;
+    aiOptionId: string;
+    summary: string;
+    clues: string[];
+  };
 }
 
 export interface AnswerResult extends PublicChallengeView {
