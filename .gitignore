@@ -1,0 +1,10 @@
+node_modules/
+node_modules.incomplete/
+package-lock.incomplete.json
+.next/
+.env.local
+coverage/
+playwright-report/
+test-results/
+.cache/challenges/
+.worktrees/
